@@ -1,0 +1,13 @@
+{
+  "appId": "app.antena.tv",
+  "appName": "Antena TV",
+  "webDir": "../web",
+  "backgroundColor": "#0b0f14",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

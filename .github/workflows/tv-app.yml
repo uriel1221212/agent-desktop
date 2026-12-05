@@ -1,0 +1,95 @@
+name: Antena TV
+
+on:
+  push:
+    paths:
+      - 'tv-app/**'
+      - '.github/workflows/tv-app.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: tv-app-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tv-app/tests/m3u.test.js
+
+  desktop:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: dist:win
+            files: |
+              tv-app/desktop/dist/*.exe
+          - os: macos-latest
+            target: dist:mac
+            files: |
+              tv-app/desktop/dist/*.dmg
+          - os: ubuntu-latest
+            target: dist:linux
+            files: |
+              tv-app/desktop/dist/*.AppImage
+              tv-app/desktop/dist/*.deb
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: tv-app/desktop
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tv-app/desktop/package-lock.json
+      - run: npm ci
+      - run: npm run ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Antena-TV-PC-${{ runner.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tv-app/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tv-app/mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npx cap add android
+      - run: npx capacitor-assets generate --android --iconBackgroundColor '#0b0f14' --splashBackgroundColor '#0b0f14'
+      - run: npx cap sync android
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: tv-app/mobile/android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Antena-TV.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Antena-TV-Android
+          path: tv-app/mobile/Antena-TV.apk
+          if-no-files-found: error
