@@ -3,6 +3,11 @@
   "productName": "Antena TV",
   "version": "1.0.0",
   "description": "Antena TV para PC: canales de TV gratuitos por internet.",
+  "homepage": "https://github.com/uriel1221212/agent-desktop/tree/main/tv-app",
+  "author": {
+    "name": "Antena TV",
+    "email": "antena-tv@users.noreply.github.com"
+  },
   "main": "main.js",
   "license": "MIT",
   "private": true,
@@ -59,7 +64,7 @@
       ],
       "category": "AudioVideo",
       "icon": "build/icon.png",
-      "maintainer": "Antena TV"
+      "maintainer": "Antena TV <antena-tv@users.noreply.github.com>"
     },
     "publish": null,
     "artifactName": "Antena-TV-${version}-${arch}.${ext}"
